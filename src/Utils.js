@@ -29,6 +29,8 @@ function getSheetOrError(ss, sheetName) {
 
 /**
  * Crea una respuesta JSON.
+ * Nota: Apps Script maneja CORS automáticamente cuando el Web App 
+ * está desplegado con acceso "Anyone" o "Anyone with the link"
  */
 function createJsonResponse(data) {
   return ContentService.createTextOutput(JSON.stringify(data))
@@ -63,6 +65,8 @@ function formatDateKeyGS(date) {
 
 /**
  * Envía respuesta HTTP con código de estado.
+ * Nota: Apps Script maneja CORS automáticamente cuando el Web App 
+ * está desplegado con acceso "Anyone" o "Anyone with the link"
  */
 function sendResponse(data, statusCode) {
   return ContentService

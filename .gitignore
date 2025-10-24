@@ -1,5 +1,7 @@
 **/.DS_Store
 .clasp.json
+*.md
+*.txt
 
 # Archivos de configuración sensible
 src/Config.js

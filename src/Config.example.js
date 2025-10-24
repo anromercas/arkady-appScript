@@ -9,6 +9,14 @@ const CONFIG = {
   SHEET_PROM: 'PROMOCIONES',
   REVIEW_LINK: 'https://g.page/r/TU_REVIEW_LINK',
   
+  // ID del archivo de logo en Google Drive (opcional)
+  // 1. Sube arkady-logo.png a tu Google Drive
+  // 2. Haz clic derecho > "Compartir" > "Obtener enlace" > "Cualquier persona con el enlace"
+  // 3. Copia el ID del archivo (la parte entre /d/ y /view en la URL)
+  // 4. Pégalo aquí: LOGO_FILE_ID: '1ABC123XYZ456'
+  // Si lo dejas vacío, buscará automáticamente un archivo llamado 'arkady-logo.png' en tu Drive
+  LOGO_FILE_ID: '',
+  
   CONTACT: {
     EMAIL: 'tu-email@ejemplo.com',
     PHONE: '600 00 00 00',

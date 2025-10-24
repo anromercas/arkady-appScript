@@ -72,47 +72,68 @@ function dailyReminderCheck() {
   });
 
   if (summaryRows.length > 0) {
-    let html = `
-      <h2>Resumen diario de pagos pendientes</h2>
-      <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;">
-        <tr style="background:#f0f0f0;">
-          <th>Fianza</th>
-          <th>Reserva</th>
-          <th>Nombre</th>
-          <th>Email</th>
-          <th>Teléfono</th>
-          <th>Día seleccionado</th>
-          <th>Tramo horario</th>
-          <th>Fecha Reserva</th> 
-        </tr>`;
-
+    // Construir tabla de resumen con diseño moderno
+    let tableRows = '';
+    
     summaryRows.forEach(r => {
       const depositChip = r.deposit
-        ? `<span style="background:green;color:white;padding:2px 8px;border-radius:4px;">SI</span>`
-        : `<span style="background:red;color:white;padding:2px 8px;border-radius:4px;">NO</span>`;
+        ? `<span style="background:#28a745;color:white;padding:4px 10px;border-radius:4px;font-weight:600;font-size:12px;">✓ PAGADA</span>`
+        : `<span style="background:#dc3545;color:white;padding:4px 10px;border-radius:4px;font-weight:600;font-size:12px;">✗ PENDIENTE</span>`;
       const rentalChip = r.rental
-        ? `<span style="background:green;color:white;padding:2px 8px;border-radius:4px;">SI</span>`
-        : `<span style="background:red;color:white;padding:2px 8px;border-radius:4px;">NO</span>`;
+        ? `<span style="background:#28a745;color:white;padding:4px 10px;border-radius:4px;font-weight:600;font-size:12px;">✓ PAGADO</span>`
+        : `<span style="background:#dc3545;color:white;padding:4px 10px;border-radius:4px;font-weight:600;font-size:12px;">✗ PENDIENTE</span>`;
 
-      html += `
-        <tr>
-          <td align="center">${depositChip}</td>
-          <td align="center">${rentalChip}</td>
-          <td>${r.name}</td>
-          <td>${r.email}</td>
-          <td>${r.phone}</td>
-          <td>${Utilities.formatDate(new Date(r.day), Session.getScriptTimeZone(), 'dd-MM-yyyy')}</td>
-          <td>${r.slot}</td>
-          <td>${Utilities.formatDate(new Date(r.fechaReserva), Session.getScriptTimeZone(), 'dd-MM-yyyy')}</td>
+      tableRows += `
+        <tr style="border-bottom: 1px solid #dee2e6;">
+          <td style="padding: 12px; text-align: center;">${depositChip}</td>
+          <td style="padding: 12px; text-align: center;">${rentalChip}</td>
+          <td style="padding: 12px; font-weight: 600; color: #2c3e50;">${r.name}</td>
+          <td style="padding: 12px; color: #495057;">${r.email}</td>
+          <td style="padding: 12px; color: #495057;">${r.phone}</td>
+          <td style="padding: 12px; text-align: center; color: #667eea; font-weight: 600;">${Utilities.formatDate(new Date(r.day), Session.getScriptTimeZone(), 'dd-MM-yyyy')}</td>
+          <td style="padding: 12px; text-align: center; color: #495057;">${r.slot}</td>
+          <td style="padding: 12px; text-align: center; color: #6c757d; font-size: 13px;">${Utilities.formatDate(new Date(r.fechaReserva), Session.getScriptTimeZone(), 'dd-MM-yyyy')}</td>
         </tr>`;
     });
 
-    html += `</table>`;
+    const content = `
+      <h2 style="color: #2c3e50; margin-top: 0; margin-bottom: 20px;">📊 Resumen Diario de Pagos Pendientes</h2>
+      
+      ${getInfoBox(
+        '⚠️ Atención',
+        `Hay <strong>${summaryRows.length}</strong> reserva(s) con pagos pendientes que requieren seguimiento.`,
+        'warning'
+      )}
+      
+      <div style="margin: 25px 0; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+          <thead>
+            <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+              <th style="padding: 14px; text-align: center; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">FIANZA</th>
+              <th style="padding: 14px; text-align: center; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">ALQUILER</th>
+              <th style="padding: 14px; text-align: left; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">NOMBRE</th>
+              <th style="padding: 14px; text-align: left; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">EMAIL</th>
+              <th style="padding: 14px; text-align: left; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">TELÉFONO</th>
+              <th style="padding: 14px; text-align: center; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">EVENTO</th>
+              <th style="padding: 14px; text-align: center; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">HORARIO</th>
+              <th style="padding: 14px; text-align: center; font-weight: 600; font-size: 13px; letter-spacing: 0.5px;">RESERVADO</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </div>
+      
+      <p style="color: #6c757d; font-size: 14px; text-align: center; margin-top: 30px;">
+        Este resumen se genera automáticamente cada día a las 9:00 AM
+      </p>
+    `;
 
-    MailApp.sendEmail({
-      to: CONTACT.EMAIL,
-      subject: 'Resumen diario: pagos pendientes de fianza y alquiler',
-      htmlBody: html
+    sendEmailWithLogo({
+      to: CONFIG.CONTACT.EMAIL,
+      subject: '📊 Resumen Diario: Pagos Pendientes - Arkady Celebraciones',
+      htmlBody: getEmailBaseTemplate(content)
     });
   }
 }
