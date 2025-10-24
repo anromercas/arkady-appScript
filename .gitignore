@@ -1,0 +1,9 @@
+**/.DS_Store
+.clasp.json
+
+# Archivos de configuración sensible
+src/Config.js
+node_modules/
+.claspignore
+.env
+src/Codigo-old.js
